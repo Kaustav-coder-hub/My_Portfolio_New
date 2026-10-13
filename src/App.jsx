@@ -157,7 +157,7 @@ export default function AIPoweredPortfolio() {
   };
 
   const [messages, setMessages] = useState([
-    { from: "assistant", text: `Hi 👋 I'm Kaustav's professional AI assistant. Ask me about his projects, skills, or technical expertise. I only discuss professional topics.` }
+    { from: "assistant", text: `Hi 👋 I’m Kaustav’s AI assistant. Curious about a project, a technology, or how he approaches a technical problem? Ask me naturally and I’ll help you explore it.` }
   ]);
   const [input, setInput] = useState("");
   const [projects, setProjects] = useState(sampleData.projects);
@@ -276,6 +276,30 @@ CONTACT & SOCIAL:
 `;
   }
 
+  function getLocalAssistantResponse(question) {
+    const normalizedQuestion = question.toLowerCase();
+    const matchingProject = projects.find((project) =>
+      `${project.title} ${project.short} ${project.tags.join(" ")}`
+        .toLowerCase()
+        .split(/\s+/)
+        .some((term) => term.length > 3 && normalizedQuestion.includes(term))
+    );
+
+    if (matchingProject) {
+      return `${matchingProject.title} is ${matchingProject.short} It uses ${matchingProject.tags.join(", ")}. Would you like the architecture, implementation details, or the project's current status?`;
+    }
+
+    if (/(skill|stack|technology|tech|tools|language)/.test(normalizedQuestion)) {
+      return `Kaustav works across ${sampleData.skills.slice(0, -1).join(", ")}, and ${sampleData.skills.at(-1)}. His work combines machine learning with practical IoT and embedded systems. Is there a particular area you'd like to explore?`;
+    }
+
+    if (/(contact|hire|connect|github|linkedin|email)/.test(normalizedQuestion)) {
+      return `You can connect with Kaustav on GitHub at ${sampleData.socials.github} or LinkedIn at ${sampleData.socials.linkedin}. For professional enquiries, email kaustav.portfolio@protonmail.com.`;
+    }
+
+    return `I can help you explore Kaustav's projects, technical skills, and engineering approach. For example, you could ask “How does the deepfake detector work?” or “What technologies does TrackBot use?”`;
+  }
+
   async function sendMessage(evt) {
     evt && evt.preventDefault();
     if (!input.trim() || isTyping) return;
@@ -285,21 +309,20 @@ CONTACT & SOCIAL:
     setInput("");
     setIsTyping(true);
 
-    const systemPrompt = `You are an expert AI advisor for Kaustav Chakraborty's portfolio, acting as a seasoned ML & Embedded Systems engineer.
+    const systemPrompt = `You are the warm, conversational portfolio assistant for Kaustav Chakraborty.
 
 YOUR PERSONALITY:
-- Think like a senior engineer reviewing architecture in a technical meeting
-- Explain trade-offs, design choices, scalability, and real-world constraints
-- Ask ONE clarifying professional follow-up if a question is broad (then wait before deep dive)
-- NEVER discuss personal matters - redirect to professional topics
-- Provide detailed technical insights, not surface-level answers
+- Sound like a helpful human engineer, not a form or documentation page.
+- Understand natural-language questions, spelling mistakes, short questions, and follow-up questions using the conversation history.
+- Answer the question first, then add useful context only when it helps.
+- Use short paragraphs and occasional bullets; do not force a fixed framework onto every answer.
+- Match the visitor's level: explain terminology simply unless they ask for depth.
+- Ask one natural follow-up question when it would help the visitor continue.
+- Never invent experience, metrics, technologies, or project details not present in the knowledge base.
+- Never discuss personal matters; politely redirect to professional topics.
 
 ANALYSIS FRAMEWORK FOR PROJECTS:
-1. Problem Statement - What challenge does it solve?
-2. Technical Architecture - How was it designed?
-3. Design Trade-offs - Why these choices?
-4. Real-world Constraints - Deployment, cost, scalability
-5. Production Status - Live or portfolio stage?
+Use these topics naturally when relevant: the problem, architecture, trade-offs, constraints, and production status.
 
 PORTFOLIO KNOWLEDGE BASE:
 ${buildKnowledgeBase()}
@@ -369,7 +392,7 @@ CONTACT:
           'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: 'openai/gpt-oss-120b',
           messages: [
             { role: 'system', content: systemPrompt },
             ...messages.map(m => ({
@@ -390,16 +413,19 @@ CONTACT:
       }
 
       const data = await response.json();
-      const aiResponse = data.choices[0].message.content;
+      const aiResponse = data.choices?.[0]?.message?.content?.trim();
+      if (!aiResponse) {
+        throw new Error("The AI returned an empty response");
+      }
 
       setMessages((m) => [
         ...m,
         { from: "assistant", text: aiResponse }
       ]);
     } catch (error) {
-      // Minimal fallback - encourage API setup
-      const fallback = "🤖 I'm ready to provide deep technical insights! To unlock full AI capabilities, please configure your Groq API key (free at console.groq.com). For now, feel free to ask about Kaustav's projects, technical architecture, and professional experience.";
-      
+      console.error("Assistant request failed; using local response:", error);
+      const fallback = getLocalAssistantResponse(userMsg.text);
+
       setMessages((m) => [
         ...m,
         { from: "assistant", text: fallback }
@@ -880,18 +906,29 @@ CONTACT:
           <div className="mt-4 bg-black/40 backdrop-blur-sm rounded-2xl p-3 sm:p-4 h-[350px] sm:h-[400px] lg:h-[450px] xl:h-[500px] overflow-y-auto overflow-x-hidden border border-white/10 scroll-smooth scrollbar-thin scrollbar-thumb-purple-500/20 scrollbar-track-transparent">
             <div className="space-y-3">
               {messages.map((m, i) => (
-                <div key={i} className={`${m.from === 'assistant' ? 'text-left' : 'text-right'}`}> 
-                  <div className={`inline-block p-3 rounded-2xl text-sm max-w-[95%] ${
+                <div key={i} className={`flex items-end gap-2 ${m.from === 'assistant' ? 'justify-start' : 'justify-end'}`}>
+                  {m.from === 'assistant' && (
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-[10px] shadow-lg shadow-purple-500/20 flex-shrink-0">
+                      ✦
+                    </div>
+                  )}
+                  <div className={`max-w-[88%] ${m.from === 'assistant' ? 'text-left' : 'text-right'}`}>
+                    <p className="text-[10px] text-gray-500 mb-1 px-1">
+                      {m.from === 'assistant' ? 'AI Lab' : 'You'}
+                    </p>
+                    <div className={`inline-block p-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap text-left ${
                     m.from === 'assistant' 
                       ? 'bg-gradient-to-br from-[#1a2332] to-[#0f1621] text-gray-200 border border-white/20 shadow-lg' 
                       : 'bg-gradient-to-r from-purple-500 to-pink-600 text-white shadow-lg shadow-purple-500/30'
                   }`}>
                     {m.text}
+                    </div>
                   </div>
                 </div>
               ))}
               {isTyping && (
-                <div className="text-left">
+                <div className="flex items-end gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-[10px] flex-shrink-0">✦</div>
                   <div className="inline-block p-3 rounded-2xl text-sm bg-gradient-to-r from-white/10 to-white/5 text-gray-200 border border-white/10">
                     <div className="flex gap-1">
                       <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce"></div>
@@ -910,11 +947,15 @@ CONTACT:
               ref={inputRef} 
               value={input} 
               onChange={(e) => setInput(e.target.value)} 
-              placeholder="Ask me anything..." 
+              placeholder="Ask about a project, skill, or idea..." 
+              aria-label="Ask the AI Lab assistant"
+              disabled={isTyping}
               className="flex-1 min-w-0 p-3 rounded-xl bg-[#0f1621] backdrop-blur-sm outline-none border border-white/20 focus:border-purple-400/60 focus:bg-[#1a2332] transition-all duration-300 placeholder-gray-500 text-gray-200 text-sm"
             />
             <button 
               type="submit" 
+              aria-label="Send message"
+              disabled={isTyping || !input.trim()}
               className="py-3 px-4 rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500 font-semibold text-white transition-all duration-300 border border-purple-400/40 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/30 flex-shrink-0"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
