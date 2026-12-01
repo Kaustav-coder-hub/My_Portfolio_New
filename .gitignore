@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private editorial research; never publish
+.private/
+CONTENT_VERIFICATION.md
