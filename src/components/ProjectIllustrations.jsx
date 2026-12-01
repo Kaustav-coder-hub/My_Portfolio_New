@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 const accent = 'var(--accent)';
 const paper = 'var(--secondary)';
 const captions = {
@@ -77,30 +79,94 @@ function Marine() {
     <path d="M615 65v50m-25-25h50" /><Label x="609" y="51">N</Label>
   </>;
 }
+function HardwareMaterials({ id }) {
+  return <defs>
+    <linearGradient id={`${id}-metal`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#e0e5e7"/><stop offset=".45" stopColor="#89969e"/><stop offset="1" stopColor="#48545e"/></linearGradient>
+    <linearGradient id={`${id}-carbon`} x2=".4" y2="1"><stop stopColor="#535e68"/><stop offset=".5" stopColor="#29343e"/><stop offset="1" stopColor="#131c25"/></linearGradient>
+    <radialGradient id={`${id}-rubber`} cx=".35" cy=".3"><stop stopColor="#50565b"/><stop offset=".65" stopColor="#252a30"/><stop offset="1" stopColor="#10151a"/></radialGradient>
+    <radialGradient id={`${id}-lens`} cx=".35" cy=".3"><stop stopColor="#a6d9e0"/><stop offset=".3" stopColor="#345b6b"/><stop offset="1" stopColor="#09141c"/></radialGradient>
+    <radialGradient id={`${id}-shadow`}><stop stopColor="#18232e" stopOpacity=".26"/><stop offset="1" stopColor="#18232e" stopOpacity="0"/></radialGradient>
+  </defs>;
+}
 function Rover() {
+  const id = useId();
+  const material = name => `url(#${id}-${name})`;
   return <>
-    <path d="M90 300l215-100 315 100-215 70Z" opacity=".18" />
-    <g transform="translate(330 205)">
-      <path d="M-115-12 0-65 140-18 25 40Z" fill={paper} strokeWidth="2" /><path d="M-115-12v52L25 97 140 38v-56M25 40v57" />
-      {[[-90,40],[105,46],[-30,65]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y})`}><ellipse rx="22" ry="33" fill={paper} strokeWidth="3" /><ellipse rx="10" ry="17" /></g>)}
-      <path d="M-45-20 4-43 61-23 12 0Z" stroke={accent} /><path d="M10-3v-55m-15 0h30v-25H-5Z" fill={paper} />
-      <path d="M-101-5v-31l43-20v32Z" fill={paper} /><ellipse cx="-88" cy="-26" rx="7" ry="10" /><ellipse cx="-71" cy="-34" rx="7" ry="10" />
+    <HardwareMaterials id={id}/>
+    <ellipse cx="357" cy="316" rx="245" ry="50" fill={material('shadow')} stroke="none"/>
+    <g stroke="#26323c" strokeWidth="1.5">
+      {/* Four rubber wheels, with recessed hubs and molded tread. */}
+      {[[310,192],[483,245],[231,266],[401,318]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y}) rotate(-12)`}>
+        <path d="M-15-35h24c29 0 29 70 0 70h-24Z" fill="#171e25"/>
+        <ellipse rx="25" ry="36" fill={material('rubber')}/>
+        {[-24,-12,0,12,24].map(v => <path key={v} d={`M-22 ${v}l8 3m31-3 6-3`} stroke="#697078" opacity=".55"/>)}
+        <ellipse rx="12" ry="21" fill={material('metal')}/><ellipse rx="5" ry="9" fill="#313e49"/><circle r="3" fill="#c4cdd1"/>
+      </g>)}
+      <path d="M211 214 329 151 507 211 389 282Z" fill={material('metal')}/>
+      <path d="M211 214v24l178 67v-23Z" fill="#596770"/><path d="M389 282v23l118-68v-26Z" fill="#34424d"/>
+      <path d="m218 218 170 63 112-65" fill="none" stroke="#e0e6e8" opacity=".7"/>
+      {[ [228,216],[330,163],[489,212],[388,270] ].map(([x,y]) => <g key={x}><ellipse cx={x} cy={y} rx="4" ry="2.5" fill="#d9e0e2"/><path d={`m${x-2} ${y}h4`} stroke="#53616b"/></g>)}
+      {/* Raised control board, headers, chips and connected sensor wiring. */}
+      <path d="m290 202 56-30 91 31-56 34Z" fill="#164e43"/><path d="m290 202v7l91 34v-6m0 6 56-34v-6" fill="#103b34"/>
+      <path d="m331 199 24-13 32 11-24 14Z" fill="#18242b"/>
+      <path d="m301 198 31-17m56 47 34-20" stroke="#c4b67b" strokeWidth="4" strokeDasharray="2 4"/>
+      <path d="m393 192 17-9 20 7-17 10Z" fill={material('metal')}/>
+      <path d="m305 216 15-8 18 7-15 8Z" fill="#c6d0d1"/>
+      <path d="M309 211Q269 169 252 212M320 215Q289 161 261 208" fill="none" stroke="#b36943" strokeWidth="3"/>
+      <path d="M400 212q51-48 66 4" fill="none" stroke="#242b34" strokeWidth="3"/>
+      <path d="m424 232 31-18 29 10-31 19Z" fill="#283744"/>
+      <path d="m440 230 21-12" stroke="#aab6bf" strokeWidth="2"/>
+      {/* Front ultrasonic module and camera mast. */}
+      <path d="m217 207 53 20v-32l-53-20Z" fill="#246a73"/>
+      {[231,254].map((x,i) => <g key={x}><ellipse cx={x} cy={190+i*9} rx="9" ry="12" fill={material('metal')}/><ellipse cx={x} cy={190+i*9} rx="6" ry="8" fill="#263640"/><path d={`m${x-3} ${185+i*9}v10m3-11v12m3-10v9`} stroke="#7c8c92" strokeWidth=".7"/></g>)}
+      <path d="M366 185v-57h10v61" fill={material('metal')}/>
+      <path d="m350 111 35 9v30l-35-10Z" fill="#244e43"/><path d="m385 120 7-5v30l-7 5" fill="#18382f"/>
+      <ellipse cx="368" cy="131" rx="11" ry="12" fill="#141f28"/><ellipse cx="368" cy="131" rx="7" ry="8" fill={material('lens')}/><circle cx="366" cy="128" r="2" fill="#d1e6ec" stroke="none"/>
     </g>
-    <path d="M201 158q-25 19-13 47m-14-62q-42 33-22 78m-15-92q-58 45-32 105" stroke={accent} />
-    <path d="M342 122V70h150M465 243h120v-70" strokeDasharray="4 5" /><rect x="552" y="112" width="83" height="60" fill={paper} /><path d="M565 153l13-15 12 7 25-21m-42 59h42" />
-    <Label x="75" y="100">RANGE SENSING</Label><Label x="363" y="58">EMBEDDED CONTROL</Label><Label x="530" y="207">DASHBOARD</Label>
-    <Label x="75" y="365">TRACKBOT / MOBILE ROBOTICS STUDY</Label>
+    <Label x="75" y="65">TRACKBOT / INSPECTION ROVER</Label>
+    <path d="M390 125h123" opacity=".25"/><Label x="523" y="129">CAMERA</Label>
+    <Label x="75" y="377">EMBEDDED CONTROL · ULTRASONIC SENSING</Label>
   </>;
 }
 function Quadcopter() {
+  const id = useId();
+  const material = name => `url(#${id}-${name})`;
   return <>
-    <path d="M350 45v295M125 193h450" opacity=".15" strokeDasharray="5 6" />
-    <ellipse cx="350" cy="193" rx="220" ry="115" opacity=".15" />
-    <path d="m232 106 235 174m-235 0 235-174" strokeWidth="15" opacity=".2" /><path d="m232 106 235 174m-235 0 235-174" strokeWidth="2" />
-    {[[232,106],[467,106],[232,280],[467,280]].map(([x,y],i) => <g key={i} transform={`translate(${x} ${y})`}><ellipse rx="78" ry="37" strokeDasharray="3 5" opacity=".4" /><path d="M-64-7Q-30-25 0-5Q30-25 64-7Q30 15 0 5Q-30 15-64-7Z" fill={paper} transform={`rotate(${i%2 ? -20 : 20})`} /><circle r="12" fill={paper} /><circle r="4" fill={accent} stroke={accent} /></g>)}
-    <path d="M315 165h70v56h-70Z" fill={paper} /><path d="M330 179h40v27h-40Z" stroke={accent} /><path d="m350 154-7 8h14Z" fill={accent} stroke={accent} />
-    <path d="M395 193h165v-32M575 135q-15-15 0-30m12 37q-24-22 0-44" stroke={accent} /><rect x="604" y="98" width="45" height="65" rx="4" /><circle cx="626" cy="122" r="8" /><path d="M626 98V75m-12 72h24" />
-    <Label x="570" y="190">RADIO LINK</Label><Label x="75" y="365">AERION-Q / DESIGN IN DEVELOPMENT</Label>
+    <HardwareMaterials id={id}/>
+    <ellipse cx="357" cy="319" rx="250" ry="48" fill={material('shadow')} stroke="none"/>
+    <g stroke="#26323c" strokeWidth="1.5">
+      {/* Landing struts and a layered open development frame. */}
+      <path d="m303 231-19 70h53m67-69 20 69h-50" fill="none" stroke="#495660" strokeWidth="8"/>
+      <path d="m303 231-19 70m120-69 20 69" stroke="#a7b2b8" strokeWidth="2"/>
+      {[[217,139],[493,143],[211,274],[501,276]].map(([x,y]) => <g key={x}>
+        <path d={`M350 208 ${x} ${y}`} stroke="#16212a" strokeWidth="22"/>
+        <path d={`M350 203 ${x} ${y-5}`} stroke="#53616b" strokeWidth="15"/>
+        <path d={`M350 203 ${x} ${y-5}`} stroke="#9ca7ad" strokeWidth="1" opacity=".5"/>
+        <path d={`M350 206 ${x} ${y-2}`} stroke="#b1764a" strokeWidth="2"/>
+      </g>)}
+      <path d="m298 183 57-25 58 27v46l-58 29-57-27Z" fill={material('carbon')}/>
+      <path d="m298 183 57-25 58 27-58 28Z" fill="#65727b"/>
+      <path d="m309 181 46-19 46 22-46 21Z" fill={material('carbon')}/>
+      <path d="M310 198v26m90-24v26m-45-7v26" stroke="#c3cbd0" strokeWidth="4"/>
+      <path d="m313 210 42-20 42 20-42 22Z" fill="#275c4c"/>
+      <path d="m339 209 16-7 17 8-17 8Z" fill="#17232a"/>
+      <path d="m327 170 29-13 32 14v21l-29 14-32-15Z" fill="#303b47"/>
+      <path d="m327 170 29-13 32 14-29 14Z" fill="#77828a"/><path d="m346 162 11-5 12 6v37l-10 5-13-6Z" fill="#1d2832"/>
+      <path d="M387 183q39 3 14 30" stroke="#bd714c" strokeWidth="3" fill="none"/>
+      <path d="M380 168v-45" stroke="#25313b" strokeWidth="3"/><circle cx="380" cy="122" r="3" fill="#3c4b57"/>
+      {[[217,139,-14],[493,143,16],[211,274,14],[501,276,-16]].map(([x,y,a]) => <g key={x} transform={`translate(${x} ${y})`}>
+        <path d="M-15-14v20q15 12 30 0v-20Z" fill={material('metal')}/>
+        <ellipse cy="-14" rx="15" ry="8" fill="#414f5a"/>
+        <path d="M-10-9v11m6-9v12m8-12v12m6-14v11" stroke="#26323d" strokeWidth="2"/>
+        <g transform={`translate(0 -20) rotate(${a})`}>
+          <path d="M-5-3C-25-19-71-15-91-7q-8 5 3 8L-5 4ZM5 3C25 19 71 15 91 7q8-5-3-8L5-4Z" fill={material('carbon')}/>
+          <path d="M-81-6Q-40-10-12-3M81 6Q40 10 12 3" fill="none" stroke="#a3afb7" opacity=".6"/>
+          <ellipse rx="8" ry="5" fill="#9ba6ae"/><ellipse rx="3" ry="2" fill="#27343d"/>
+        </g>
+      </g>)}
+    </g>
+    <Label x="75" y="65">AERION-Q / QUADCOPTER CONCEPT</Label>
+    <Label x="75" y="377">BRUSHLESS MOTORS · EMBEDDED FLIGHT CONTROL</Label>
   </>;
 }
 const illustrations = { therealeye: Eye, 'agentic-hr': Hr, veriframe: Provenance, dixy: Threads, samudranet: Marine, trackbot: Rover, 'aerion-q': Quadcopter };
