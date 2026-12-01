@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { projects, stages, notes, github, linkedin } from "./content";
 import PreClickDemo from "./components/PreClickDemo";
-import ResearchResults from "./components/ResearchResults";
+import ProjectStory from "./components/ProjectStory";
 import Accordion from "./components/Accordion";
 
 import SystemDiagram from "./components/SystemDiagram";
@@ -510,7 +510,7 @@ function CaseStudy({ project: p }) {
         )}
         <figcaption>{p.figure}</figcaption>
       </figure>
-      <section className="case-body section-pad">
+      {["thermal-sr", "neurodetect"].includes(p.slug) ? <ProjectStory project={p} /> : <section className="case-body section-pad">
         {[
           ["The question", p.problem],
           ["The system", p.approach],
@@ -532,11 +532,10 @@ function CaseStudy({ project: p }) {
             Inspect repository <span>↗</span>
           </a>
         )}
-      </section>
+      </section>}
       {p.slug === "agent-reach" && <RoutingDemo />}
       {p.slug === "preclick" && <PreClickDemo />}
       {p.slug === "trackbot" && <figure className="section-pad hardware-artifact"><img src="/projects/trackbot-wiring.png" alt="TrackBot project wiring drawing showing Raspberry Pi, motor driver, ultrasonic sensor, GPS and ESP32-CAM" loading="lazy"/><figcaption>TrackBot 2.0 · original project wiring drawing. Design relationships do not establish completed hardware validation.</figcaption></figure>}
-      {p.slug === "neurodetect" && <ResearchResults />}
       <a className="next-project section-pad" href={`#/work/${next.slug}`}>
         <span className="eyebrow">NEXT EXHIBIT</span>
         <span>{next.title} ↗</span>
